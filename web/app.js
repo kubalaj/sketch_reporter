@@ -1,130 +1,119 @@
-import { drawChart } from "./chart.js";
+import { startTurntable } from "./bike.js";
 import { loadReport } from "./data.js";
-import { esc, money, number, shortDate } from "./format.js";
+import { money, number } from "./format.js";
 
 const $ = (id) => document.getElementById(id);
-const DAY = 86400000;
-// A payoff date extrapolated from less history than this is noise.
-const MIN_DAYS_FOR_PROJECTION = 30;
 
-function renderHero({ summary }) {
+// 11.13.2026, like a date stitched into a label.
+const stamp = (date, withYear = true) => {
+  const pad = (n) => String(n).padStart(2, "0");
+  const md = `${pad(date.getMonth() + 1)}.${pad(date.getDate())}`;
+  return withYear ? `${md}.${date.getFullYear()}` : md;
+};
+
+const percent = (value) => `${number(value, value < 10 ? 2 : 1)}%`;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function renderTotal({ summary }) {
+  const cost = summary.bike_cost;
+  const paid = Math.min(Math.max(summary.paid_off_pct ?? 0, 0), 100);
+  const remaining = Math.max(summary.remaining, 0);
+
   $("total-saved").textContent = money(summary.total_saved);
-  const pct = Math.min(summary.paid_off_pct ?? 0, 100);
-  $("meter-fill").style.width = `${pct}%`;
-  $("meter").setAttribute("aria-valuenow", pct);
-  $("payoff-note").innerHTML =
-    summary.remaining > 0
-      ? `<strong>${number(summary.paid_off_pct, summary.paid_off_pct < 10 ? 2 : 1)}%</strong> of the
-         ${money(summary.bike_cost, 0)} bike paid off · <strong>${money(summary.remaining)}</strong> to go`
-      : `The ${money(summary.bike_cost, 0)} bike has paid for itself.`;
-}
+  $("bar-fill").style.width = `${paid}%`;
+  const bar = $("bar");
+  bar.setAttribute("aria-valuemax", cost);
+  bar.setAttribute("aria-valuenow", Math.min(summary.total_saved, cost));
+  bar.setAttribute("aria-valuetext", `${money(summary.total_saved)} of ${money(cost, 0)}, ${percent(paid)}`);
 
-function renderTiles({ summary, counted, gas_price: gas, updated }) {
-  const daysOfHistory = counted.length ? (updated - counted[0].when) / DAY : 0;
-  let payoff = { value: "Too early", note: "Needs a month of rides" };
-  if (summary.remaining <= 0) {
-    payoff = { value: "Paid off", note: "" };
-  } else if (summary.projected_payoff_date && daysOfHistory >= MIN_DAYS_FOR_PROJECTION) {
-    const date = new Date(`${summary.projected_payoff_date}T12:00:00`);
-    payoff = {
-      value: date.toLocaleDateString("en-US", { month: "short", year: "numeric" }),
-      note: "At the pace so far",
-    };
+  $("scale-mid").textContent = money(cost / 2, 0);
+  $("scale-max").textContent = money(cost, 0);
+  $("legend-saved").textContent = `${money(summary.total_saved)} · ${percent(paid)}`;
+  if (remaining > 0) {
+    $("legend-to-go").textContent = money(remaining);
+  } else {
+    $("legend-to-go-label").textContent = "Paid off";
+    $("legend-to-go").textContent = "";
   }
-
-  const tiles = [
-    { label: "Rides", value: number(summary.rides), note: `${number(summary.miles, 1)} miles` },
-    {
-      label: "Saved per ride",
-      value: summary.rides ? money(summary.total_saved / summary.rides) : "–",
-      note: "Average",
-    },
-    {
-      label: "CO₂ avoided",
-      value: `${number(summary.co2_saved_lbs, 1)} lb`,
-      note: `${number(summary.co2_saved_kg, 1)} kg`,
-    },
-    {
-      label: "Gas price",
-      value: `${money(gas.dollars_per_gallon)}/gal`,
-      note: gas.week
-        ? `Bay Area average, week of ${shortDate(new Date(`${gas.week}T12:00:00`))}`
-        : "Fixed price from config",
-    },
-    { label: "Projected payoff", ...payoff },
-  ];
-
-  $("tiles").innerHTML = tiles
-    .map(
-      (tile) => `
-      <div class="tile">
-        <p class="label">${tile.label}</p>
-        <p class="tile-value">${tile.value}</p>
-        <p class="tile-note">${tile.note}</p>
-      </div>`
-    )
-    .join("");
+  $("legend-tick").textContent = `Tick = 10% · ${money(cost / 10, 0)}`;
 }
 
-function renderSplit({ summary }) {
-  const parts = [
-    { name: "Gas", value: summary.gas_saved, color: "var(--gas)" },
-    { name: "Wear and tear", value: summary.wear_saved, color: "var(--wear)" },
-  ];
-  const total = summary.total_saved || 1;
-  const share = (part) => `${Math.round((100 * part.value) / total)}%`;
-
-  $("split-bar").innerHTML = parts
-    .filter((part) => part.value > 0)
-    .map((part) => `<span style="flex:${part.value};background:${part.color}"></span>`)
-    .join("");
-  $("split-bar").setAttribute(
-    "aria-label",
-    parts.map((part) => `${part.name} ${money(part.value)}, ${share(part)}`).join("; ")
-  );
-  $("split-legend").innerHTML = parts
-    .map(
-      (part) => `
-      <li><span class="swatch" style="background:${part.color}"></span>${part.name}
-        <strong>${money(part.value)}</strong> · ${share(part)}</li>`
-    )
-    .join("");
-}
-
-function renderRides({ rides }) {
-  $("rides").innerHTML = [...rides]
-    .reverse()
-    .map(
-      (ride) => `
-      <tr class="${ride.excluded ? "excluded" : ""}">
-        <td>${shortDate(ride.when, true)}</td>
-        <td><a href="https://www.strava.com/activities/${encodeURIComponent(ride.id)}"
-               target="_blank" rel="noopener">${esc(ride.name)}</a>${
-                 ride.excluded ? `<span class="tag">not counted</span>` : ""
-               }</td>
-        <td class="num">${number(ride.miles, 1)}</td>
-        <td class="num">${money(ride.gas_price)}</td>
-        <td class="num">${money(ride.gas_saved)}</td>
-        <td class="num">${money(ride.wear_saved)}</td>
-        <td class="num total">${money(ride.total_saved)}</td>
-        <td class="num">${number(ride.co2_saved_lbs, 1)}</td>
-      </tr>`
-    )
-    .join("");
-}
-
-function renderFootnote({ rides, updated }) {
+function renderMeta({ rides, updated }) {
   const latest = rides[rides.length - 1];
-  const rates = latest
-    ? ` Driving costs assume ${number(latest.mpg)} mpg and ${money(latest.wear_per_mile)} a mile in wear and tear.`
-    : "";
-  $("footnote").textContent =
-    `Updated ${updated.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}.` +
-    rates +
-    " Each ride is priced at the average gas price for the week it happened.";
+  const lines = [el("p", null, "Synced from Strava")];
+  const first = el("p");
+  first.append(el("strong", null, `Updated ${stamp(updated)}`));
+  lines.unshift(first);
+  if (latest) {
+    lines.push(el("p", null, `${number(latest.mpg)} mpg truck · ${money(latest.wear_per_mile)}/mi wear`));
+  }
+  $("meta").replaceChildren(...lines);
+}
+
+function stat(label, value, note) {
+  const box = el("div", "stat");
+  box.append(el("p", "stat-label vertical", label));
+  const body = el("div", "stat-body");
+  body.append(el("p", "stat-value", value), el("p", "stat-note", note));
+  box.append(body);
+  return box;
+}
+
+function renderStats({ summary, counted }) {
+  const since = counted.length ? `since ${stamp(counted[0].when, false)}` : "none yet";
+  $("stats").replaceChildren(
+    stat("CO₂ avoided", number(summary.co2_saved_lbs, 1), `lb · ${number(summary.co2_saved_kg, 1)} kg`),
+    stat("Rides", number(summary.rides), since),
+    stat("Miles", number(summary.miles, 2), "not driven")
+  );
+}
+
+function renderTag({ summary, counted, gas_price: gas }) {
+  const cost = summary.bike_cost;
+  const lines = el("div", "tag-lines");
+  const paidOff = summary.remaining <= 0;
+  lines.append(
+    el("p", null, counted.length ? `Est. ${stamp(counted[0].when)}` : "Est. —"),
+    el("p", null, paidOff ? "Paid off" : `${percent(summary.paid_off_pct)} paid off`),
+    el("p", null, paidOff ? "Nothing to go" : `${money(summary.remaining)} to go`),
+    el("p", null, `${money(cost, 0)} bike`),
+    el("p", null, `Gas ${money(gas.dollars_per_gallon)} / gal`)
+  );
+
+  // 100 squares, each 1% of the bike; partly filled squares fill from the bottom.
+  const perCell = cost / 100;
+  const grid = el("div", "cells");
+  grid.setAttribute("role", "img");
+  grid.setAttribute(
+    "aria-label",
+    `Payoff grid: 100 squares of ${money(perCell, 0)} each, ${number(summary.total_saved / perCell, 2)} filled`
+  );
+  for (let i = 0; i < 100; i++) {
+    const fill = Math.max(0, Math.min(1, summary.total_saved / perCell - i));
+    const cell = el("div", "cell");
+    if (fill > 0) {
+      const thread = el("i");
+      thread.style.height = `${fill * 100}%`;
+      cell.append(thread);
+    }
+    grid.append(cell);
+  }
+  const key = el("div");
+  key.append(grid, el("p", "cells-note", `1 ▪ = ${money(perCell, 0)}`));
+
+  $("tag").replaceChildren(lines, key);
+  $("tag").hidden = false;
 }
 
 async function main() {
+  startTurntable($("bike"));
+
   let report;
   try {
     report = await loadReport();
@@ -133,17 +122,11 @@ async function main() {
     return;
   }
   $("status").hidden = true;
-  $("report").hidden = false;
 
-  renderHero(report);
-  renderTiles(report);
-  renderSplit(report);
-  renderRides(report);
-  renderFootnote(report);
-
-  const chart = () => drawChart($("chart"), report.counted, report.updated);
-  chart();
-  new ResizeObserver(chart).observe($("chart"));
+  renderTotal(report);
+  renderMeta(report);
+  renderStats(report);
+  renderTag(report);
 }
 
 main();

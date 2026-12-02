@@ -10,11 +10,17 @@ the script uses only the Python standard library.
 
 ## The dashboard
 
-`index.html` is a static page that reads `data/rides.json` in the browser and
-shows the totals, a savings-over-time chart and the ride list. It has no
-build step or dependencies; the code is in `web/`. It is meant to be served
-by GitHub Pages from the root of `main` (repo **Settings > Pages**), so each
-nightly data commit updates the site.
+`index.html` is a static page that reads `data/rides.json` in the browser. The
+bike turns slowly in the middle of the page as a cloud of dots, drawn with
+WebGL. The figures sit around the edges:
+
+- top: the total saved, with a bar showing how much of the bike it has paid off
+- bottom left: CO2 avoided, rides and miles
+- bottom right: the payoff details on a woven-label tag
+
+The page has no build step or dependencies; the code is in `web/`. It is
+meant to be served by GitHub Pages from the root of `main` (repo
+**Settings > Pages**), so each nightly data commit updates the site.
 
 To view it locally (opening the file directly won't work, since the page
 loads the data over HTTP):
@@ -24,6 +30,28 @@ python3 -m http.server 8000
 ```
 
 Then open <http://localhost:8000>.
+
+### The bike
+
+The turntable draws `data/bike.bin`, a small file of dots made from a Gaussian
+splat of the bike. Until that file exists it draws a rough stand-in bike
+(the browser console will show one 404 for the missing file).
+
+To make it:
+
+1. Export the splat as a `.ply` (Polycam, Scaniverse, Luma, Postshot and
+   SuperSplat all can) and crop it to just the bike if you can.
+2. Convert it:
+
+   ```bash
+   python3 tools/splat_to_points.py bike.ply
+   ```
+
+   This keeps 40,000 dots (about 270 KB). `--points` changes that,
+   `--min-opacity` drops faint, floaty splats, and if the bike comes out
+   upside down or on its side, try `--up y`, `--up z` or `--up -z`
+   (the default is `-y`). `--yaw` turns it.
+3. Commit `data/bike.bin`.
 
 ## How savings are calculated
 
