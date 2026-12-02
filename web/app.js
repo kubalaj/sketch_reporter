@@ -1,6 +1,6 @@
-import { startTurntable } from "./bike.js";
-import { loadReport } from "./data.js";
-import { money, number } from "./format.js";
+import { startTurntable } from "./bike.js?v=2";
+import { loadReport } from "./data.js?v=2";
+import { money, number } from "./format.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 
