@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-03T02:00:02+00:00",
+  "updated_at": "2026-12-04T04:06:46+00:00",
   "gas_price": {
-    "source": "config.json",
-    "week": null,
-    "dollars_per_gallon": 5.5
+    "source": "EIA weekly series EMM_EPMR_PTE_Y05SF_DPG",
+    "week": "2026-11-30",
+    "dollars_per_gallon": 5.228
   },
   "summary": {
-    "rides": 4,
-    "miles": 24.29,
-    "gas_saved": 8.27,
-    "wear_saved": 3.16,
-    "total_saved": 11.42,
-    "co2_saved_kg": 13.49,
-    "co2_saved_lbs": 29.75,
+    "rides": 7,
+    "miles": 37.74,
+    "gas_saved": 12.66,
+    "wear_saved": 4.91,
+    "total_saved": 17.57,
+    "co2_saved_kg": 20.96,
+    "co2_saved_lbs": 46.21,
     "bike_cost": 3300,
-    "remaining": 3288.58,
-    "paid_off_pct": 0.35,
-    "projected_payoff_date": "2042-09-07"
+    "remaining": 3282.43,
+    "paid_off_pct": 0.53,
+    "projected_payoff_date": "2037-09-01"
   },
   "rides": [
     {
@@ -90,6 +90,60 @@
       "wear_saved": 0.1702,
       "total_saved": 0.6202,
       "co2_saved_kg": 0.7271
+    },
+    {
+      "id": 21220173999,
+      "name": "Afternoon E-Bike Ride",
+      "sport_type": "EBikeRide",
+      "date": "2026-12-03T14:51:58",
+      "miles": 7.01,
+      "moving_time_s": 1496,
+      "mpg": 16,
+      "wear_per_mile": 0.13,
+      "co2_kg_per_gallon": 8.887,
+      "gas_price": 5.228,
+      "gas_price_week": "2026-11-30",
+      "excluded": false,
+      "gas_saved": 2.2905,
+      "wear_saved": 0.9113,
+      "total_saved": 3.2018,
+      "co2_saved_kg": 3.8936
+    },
+    {
+      "id": 21220931739,
+      "name": "Afternoon E-Bike Ride",
+      "sport_type": "EBikeRide",
+      "date": "2026-12-03T16:00:35",
+      "miles": 0.344,
+      "moving_time_s": 82,
+      "mpg": 16,
+      "wear_per_mile": 0.13,
+      "co2_kg_per_gallon": 8.887,
+      "gas_price": 5.228,
+      "gas_price_week": "2026-11-30",
+      "excluded": false,
+      "gas_saved": 0.1124,
+      "wear_saved": 0.0447,
+      "total_saved": 0.1571,
+      "co2_saved_kg": 0.1911
+    },
+    {
+      "id": 21221342797,
+      "name": "Afternoon E-Bike Ride",
+      "sport_type": "EBikeRide",
+      "date": "2026-12-03T17:24:31",
+      "miles": 6.094,
+      "moving_time_s": 1370,
+      "mpg": 16,
+      "wear_per_mile": 0.13,
+      "co2_kg_per_gallon": 8.887,
+      "gas_price": 5.228,
+      "gas_price_week": "2026-11-30",
+      "excluded": false,
+      "gas_saved": 1.9912,
+      "wear_saved": 0.7922,
+      "total_saved": 2.7834,
+      "co2_saved_kg": 3.3848
     }
   ]
 }
