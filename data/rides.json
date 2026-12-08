@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T13:05:09+00:00",
+  "updated_at": "2026-12-08T14:12:16+00:00",
   "gas_price": {
     "source": "EIA weekly series EMM_EPMR_PTE_Y05SF_DPG",
     "week": "2026-11-30",
@@ -16,7 +16,7 @@
     "bike_cost": 3300,
     "remaining": 3282.43,
     "paid_off_pct": 0.53,
-    "projected_payoff_date": "2039-03-18"
+    "projected_payoff_date": "2039-09-22"
   },
   "rides": [
     {
