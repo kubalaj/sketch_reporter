@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-19T09:02:48+00:00",
+  "updated_at": "2026-12-20T09:14:33+00:00",
   "gas_price": {
     "source": "EIA weekly series EMM_EPMR_PTE_Y05SF_DPG",
     "week": "2026-12-14",
     "dollars_per_gallon": 5.09
   },
   "summary": {
-    "rides": 9,
-    "miles": 39.77,
-    "gas_saved": 13.31,
-    "wear_saved": 5.17,
-    "total_saved": 18.48,
-    "co2_saved_kg": 22.09,
-    "co2_saved_lbs": 48.7,
+    "rides": 10,
+    "miles": 59.06,
+    "gas_saved": 19.45,
+    "wear_saved": 7.68,
+    "total_saved": 27.13,
+    "co2_saved_kg": 32.81,
+    "co2_saved_lbs": 72.32,
     "bike_cost": 3300,
-    "remaining": 3281.52,
-    "paid_off_pct": 0.56,
-    "projected_payoff_date": "2044-06-19"
+    "remaining": 3272.87,
+    "paid_off_pct": 0.82,
+    "projected_payoff_date": "2039-03-11"
   },
   "rides": [
     {
@@ -180,6 +180,24 @@
       "wear_saved": 0.1303,
       "total_saved": 0.4491,
       "co2_saved_kg": 0.5565
+    },
+    {
+      "id": 21405278255,
+      "name": "Evening E-Bike Ride",
+      "sport_type": "EBikeRide",
+      "date": "2026-12-19T18:33:14",
+      "miles": 19.296,
+      "moving_time_s": 3575,
+      "mpg": 16,
+      "wear_per_mile": 0.13,
+      "co2_kg_per_gallon": 8.887,
+      "gas_price": 5.09,
+      "gas_price_week": "2026-12-14",
+      "excluded": false,
+      "gas_saved": 6.1385,
+      "wear_saved": 2.5085,
+      "total_saved": 8.647,
+      "co2_saved_kg": 10.7177
     }
   ]
 }
